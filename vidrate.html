@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>VidRate : noter et corriger vos vidéos marketing</title>
+<meta name="claude:search" content="Site de présentation de VidRate, un outil d’IA qui note une vidéo marketing sur 100, localise les erreurs avec leur timestamp et propose des corrections sourcées. Présente les sept étapes de conception : idée, fonctionnalités, approche multi-agents et RAG, données, schéma, scénario, éthique. Mise en page claire avec une frise chronologique interactive.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--ink:#121a2b;--muted:#4b5670;--line:#d5dbe6;--track:#1d2a47;--bad:#d83a2b;--good:#0c8f7e;--accent:#2f4bd8;
+--bad-bg:#fde9e6;--good-bg:#def5f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--surface:#161e33;--ink:#eaeefb;--muted:#a3adc9;--line:#2a3555;--track:#0a0f1d;--bad:#ff7a6b;--good:#4fd1bd;--accent:#8ea2ff;--bad-bg:#3a1b1f;--good-bg:#12332f}}
+:root[data-theme="dark"]{--bg:#0e1424;--surface:#161e33;--ink:#eaeefb;--muted:#a3adc9;--line:#2a3555;--track:#0a0f1d;--bad:#ff7a6b;--good:#4fd1bd;--accent:#8ea2ff;--bad-bg:#3a1b1f;--good-bg:#12332f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Schibsted Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+header.hero{padding:3.5rem 0 2.5rem}
+h1{font-size:clamp(3rem,10vw,6rem);font-weight:800;letter-spacing:-.03em}
+.lead{max-width:40rem;font-size:1.25rem;color:var(--muted);margin:1rem 0 0}
+.tl{margin-top:2.25rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem}
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem}
+.score{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.5rem}
+.score small{font-size:1rem;color:var(--muted);font-weight:500}
+.track{position:relative;height:3.25rem;background:var(--track);border-radius:8px;margin:1rem 0 .4rem}
+.mk{position:absolute;top:0;bottom:0;border:0;padding:0;cursor:pointer;background:var(--bad);opacity:.55;border-radius:6px}
+.mk:hover,.mk[aria-pressed="true"]{opacity:1;outline:3px solid var(--ink);outline-offset:2px}
+.mk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.chip{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:.4rem .8rem;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--accent)}
+.panel{display:grid;gap:.75rem;grid-template-columns:1fr 1fr}
+.panel div{border-radius:10px;padding:.9rem 1rem}
+.panel .bad{background:var(--bad-bg)}.panel .good{background:var(--good-bg)}
+.panel b{display:block;font-size:.9rem;margin-bottom:.2rem}
+.panel .bad b{color:var(--bad)}.panel .good b{color:var(--good)}
+.note{font-size:.85rem;color:var(--muted);margin:.75rem 0 0}
+section{padding:3rem 0;border-top:1px solid var(--line)}
+.sh{display:flex;gap:1rem;align-items:baseline;margin-bottom:1.25rem}
+.n{font:800 1.1rem "Bricolage Grotesque",sans-serif;background:var(--ink);color:var(--bg);border-radius:50%;width:2.2rem;height:2.2rem;display:grid;place-items:center;flex:none}
+h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:700;letter-spacing:-.02em}
+h3{font-size:1.15rem;font-weight:700}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.1rem}
+.box p{margin:.4rem 0 0;color:var(--muted)}
+.box.k{border-left:5px solid var(--accent)}
+.call{border-left:5px solid var(--good);padding:.2rem 0 .2rem 1rem;margin-top:1.25rem;max-width:44rem}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:34rem;background:var(--surface)}
+th,td{text-align:left;padding:.7rem .9rem;border:1px solid var(--line);vertical-align:top}
+th{background:var(--track);color:#fff;font-weight:600}
+.flow{max-width:38rem;margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem}
+.step.ag{border-left:5px solid var(--accent)}
+.step.hu{border-left:5px solid var(--good)}
+.arrow{text-align:center;color:var(--muted);line-height:1.6;font-size:1.2rem}
+.loop{font-size:.9rem;color:var(--muted);text-align:center}
+ol.sc{padding-left:1.2rem;max-width:44rem}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;max-width:44rem}
+.two{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
+.mes{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+ul.ck{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+ul.ck li::before{content:"✓";color:var(--good);font-weight:700;margin-right:.6rem}
+footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+@media (max-width:40rem){.panel{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>VidRate</h1>
+<p class="lead">Importez une vidéo marketing. VidRate la note sur 100, repère chaque erreur à la seconde près et propose des corrections appuyées par des preuves réelles.</p>
+<div class="tl" aria-label="Exemple d’analyse">
+<div class="tl-head"><h3>Exemple : un Reel Instagram de 45 secondes</h3><div class="score">58<small> / 100</small></div></div>
+<div class="track" id="track">
+<button class="mk" style="left:0;width:13.3%" data-i="0" aria-label="Accroche, 0:00 à 0:06"></button>
+<button class="mk" style="left:84.4%;width:2.4%" data-i="1" aria-label="Appel à l’action, 0:38"></button>
+<button class="mk" style="left:0;width:100%;top:auto;height:.55rem;border-radius:0 0 8px 8px" data-i="2" aria-label="Sous-titres absents, toute la vidéo"></button>
+</div>
+<div class="ticks"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span></div>
+<div class="chips" id="chips">
+<button class="chip" data-i="0">Accroche 0:00–0:06</button>
+<button class="chip" data-i="1">CTA 0:38</button>
+<button class="chip" data-i="2">Sous-titres</button>
+</div>
+<div class="panel" aria-live="polite">
+<div class="bad"><b id="pt">Erreur</b><span id="pe"></span></div>
+<div class="good"><b>Correction proposée</b><span id="pf"></span></div>
+</div>
+<p class="note">Cliquez sur un repère de la frise. Données et statistiques fictives, comme dans l’exemple du cours.</p>
+</div>
+</div></header>
+
+<main class="wrap">
+
+<section id="etape1"><div class="sh"><span class="n">1</span><h2>Du problème à l’idée</h2></div>
+<div class="grid">
+<div class="box k"><h3>Problème</h3><p>Les PME et les créateurs publient des vidéos promotionnelles sans pouvoir les évaluer objectivement. Les avis sont subjectifs, et une accroche faible ou un appel à l’action tardif passent inaperçus.</p></div>
+<div class="box k"><h3>Cible</h3><p>Les PME, les équipes marketing réduites et les créateurs de contenu qui n’ont pas d’expert en analyse vidéo.</p></div>
+<div class="box k"><h3>Solution</h3><p>VidRate analyse la vidéo, la note sur 100, localise les erreurs avec leur timestamp et propose des corrections sourcées.</p></div>
+<div class="box k"><h3>Nom</h3><p>VidRate = <i>Video</i> + <i>Rate</i>. Court, il dit ce que fait l’outil.</p></div>
+</div></section>
+
+<section id="etape2"><div class="sh"><span class="n">2</span><h2>Fonctionnalités et originalité</h2></div>
+<div class="grid">
+<div class="box"><h3>Analyser la vidéo</h3><p>Accroche, rythme, clarté du message, moment de l’appel à l’action, durée, sous-titres, qualité audio, cohérence de la marque.</p></div>
+<div class="box"><h3>Noter et détecter les erreurs</h3><p>Un score sur 100 et une liste de problèmes localisés, par exemple « CTA à 0:28 : trop tardif ».</p></div>
+<div class="box"><h3>Corriger avec des preuves</h3><p>Chaque recommandation s’appuie sur une statistique ou un modèle documenté, issu d’une base de connaissances.</p></div>
+</div>
+<p class="call"><b>Originalité :</b> un chatbot généraliste donne un avis. VidRate donne un retour objectif, localisé dans la vidéo et sourcé, et rend accessible aux petites structures une expertise qu’elles ne pourraient pas payer.</p></section>
+
+<section id="etape3"><div class="sh"><span class="n">3</span><h2>Approche IA : multi-agents + RAG</h2></div>
+<div class="grid">
+<div class="box"><h3>RAG</h3><p>Fournit les statistiques réelles et les modèles de vidéos performantes. Sans lui, le modèle risquerait d’inventer des chiffres.</p></div>
+<div class="box"><h3>Agent Analyste</h3><p>Mesure : durée de l’accroche, position du CTA, présence de sous-titres, audio, marque.</p></div>
+<div class="box"><h3>Agent Critique</h3><p>Compare les mesures aux références, calcule le score et liste les erreurs avec leur timestamp.</p></div>
+<div class="box"><h3>Agent Correcteur</h3><p>Interroge le RAG et propose une correction par erreur, avec la source citée.</p></div>
+</div>
+<p class="call">Séparer la mesure, le jugement et la correction limite les erreurs. Un agent unique reste possible pour de courtes vidéos si la coordination n’apporte pas de gain suffisant.</p></section>
+
+<section id="etape4"><div class="sh"><span class="n">4</span><h2>Données, connaissances et outils</h2></div>
+<div class="wide"><table>
+<tr><th>Données</th><th>Source</th><th>Utilité</th></tr>
+<tr><td>Vidéo, plateforme visée, objectif</td><td>Import et formulaire utilisateur</td><td>Analyser selon le contexte (Reel, TikTok, publicité)</td></tr>
+<tr><td>Statistiques et bonnes pratiques marketing</td><td>Base de connaissances (RAG) : études publiques datées et référencées</td><td>Justifier chaque correction</td></tr>
+<tr><td>Modèles de vidéos performantes</td><td>Base de connaissances (RAG)</td><td>Comparer et inspirer les corrections</td></tr>
+</table></div>
+<p><b>Modèle IA :</b> un modèle multimodal qui comprend l’image, l’audio et le texte, par exemple Gemini.<br>
+<b>Outils :</b> extraction de la transcription et des images clés, recherche dans la base RAG, calcul du score.</p></section>
+
+<section id="etape5"><div class="sh"><span class="n">5</span><h2>Schéma de fonctionnement</h2></div>
+<div class="flow">
+<div class="step"><b>Entrées</b> : vidéo, plateforme, objectif</div><div class="arrow">↓</div>
+<div class="step ag"><b>Agent Analyste</b> : extrait les mesures (accroche, rythme, CTA, sous-titres, audio, marque)</div><div class="arrow">↓</div>
+<div class="step ag"><b>Agent Critique</b> : compare aux références, calcule le score /100, liste les erreurs avec timestamps</div><div class="arrow">↓</div>
+<div class="step ag"><b>Agent Correcteur</b> : interroge le RAG, propose une correction sourcée par erreur</div><div class="arrow">↓</div>
+<div class="step ag"><b>Contrôle des sources</b> : compare chaque preuve à la base</div>
+<div class="loop">↺ renvoie au Correcteur si une preuve est absente de la base</div><div class="arrow">↓</div>
+<div class="step hu"><b>Validation humaine</b> → <b>Résultat</b> : rapport avec score, erreurs et corrections sourcées</div>
+</div></section>
+
+<section id="etape6"><div class="sh"><span class="n">6</span><h2>Scénario concret</h2></div>
+<p>Une boutique veut évaluer son Reel de 45 secondes (voir la frise en haut de page).</p>
+<ol class="sc">
+<li>Le responsable importe la vidéo, choisit Instagram et l’objectif « ventes ».</li>
+<li>L’Analyste relève une accroche à 6 s, un CTA à 0:38 et aucun sous-titre.</li>
+<li>Le Critique attribue 58/100 et liste les trois erreurs.</li>
+<li>Le Correcteur propose des corrections, chacune avec sa source issue de la base.</li>
+<li>Le responsable relit le rapport et décide des changements à appliquer.</li>
+</ol>
+<div class="res"><b>Exemple de résultat :</b> « Placez l’appel à l’action avant 0:25 (source : [statistique de la base RAG], données fictives). »</div></section>
+
+<section id="etape7"><div class="sh"><span class="n">7</span><h2>Contraintes et responsabilité</h2></div>
+<div class="two">
+<div class="box"><h3>Contrainte technique ou économique</h3><p>L’analyse vidéo coûte cher en calcul.</p><div class="mes"><b>Mesure :</b> analyser chaque vidéo une seule fois, mettre le résultat en cache, limiter la durée et la taille des fichiers, ne réanalyser que les parties modifiées.</div></div>
+<div class="box"><h3>Enjeu éthique</h3><p>Une statistique inventée ou périmée, ou un score présenté comme une garantie, peut tromper l’utilisateur. Les vidéos importées peuvent aussi contenir des données personnelles ou des contenus protégés.</p><div class="mes"><b>Mesure :</b> n’afficher que des preuves présentes dans la base, avec source et date ; présenter le score comme un indicateur ; n’utiliser les vidéos que pour l’analyse et les supprimer sur demande ; exiger une validation humaine.</div></div>
+</div></section>
+
+<section id="checklist"><div class="sh"><h2>Checklist finale</h2></div>
+<ul class="ck">
+<li>Un problème, une cible et une solution nommée</li>
+<li>Trois fonctionnalités et une valeur ajoutée</li>
+<li>Une approche IA adaptée et justifiée</li>
+<li>Données, sources et outils identifiés</li>
+<li>Un schéma avec entrées, rôles, interactions et résultat</li>
+<li>Un scénario concret</li>
+<li>Une mesure face à une contrainte et à un enjeu éthique</li>
+</ul></section>
+</main>
+<footer><div class="wrap">VidRate · Projet du chapitre 2, Marketing digital, ESSECT, 2e année, 2026</div></footer>
+
+<script>
+var D=[
+{t:"Accroche trop lente (0:00 à 0:06)",e:"Les six premières secondes ne montrent ni le produit ni la promesse.",f:"Montrer le produit et l’offre dès la première seconde. Source : [statistique de la base RAG, fictive]."},
+{t:"Appel à l’action tardif (0:38)",e:"Le CTA arrive après 84 % de la vidéo, quand beaucoup de spectateurs sont partis.",f:"Placer le CTA avant 0:25 et le répéter à la fin. Source : [statistique de la base RAG, fictive]."},
+{t:"Sous-titres absents (toute la vidéo)",e:"Le message n’est pas compréhensible sans le son.",f:"Ajouter des sous-titres synchronisés. Source : [statistique de la base RAG, fictive]."}
+];
+function show(i){
+document.getElementById("pt").textContent=D[i].t;
+document.getElementById("pe").textContent=D[i].e;
+document.getElementById("pf").textContent=D[i].f;
+document.querySelectorAll("[data-i]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-i")==i?"true":"false")});
+}
+document.querySelectorAll("[data-i]").forEach(function(b){b.addEventListener("click",function(){show(+b.getAttribute("data-i"))})});
+show(1);
+</script>
+</body>
+</html>
